@@ -1,0 +1,339 @@
+[
+  {
+    "id": "noel",
+    "title": "ブッシュ・ド・ノエルを作ろう！",
+    "description": "クリスマス特別ミッション。座標と繰り返しを使って巨大なケーキを作ろう！",
+    "category": "Minecraft / クリスマス",
+    "cover": "cake.svg",
+    "published": true,
+    "steps": [
+      {
+        "id": "noel-1",
+        "title": "お皿を作ろう",
+        "blocks": [
+          {
+            "id": "0-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "0-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "0-2",
+            "type": "text",
+            "value": "白いブロックで横15、奥行き21、高さ1のお皿を作ろう。"
+          },
+          {
+            "id": "0-3",
+            "type": "hint",
+            "value": "範囲を指定するブロック配置を使おう。"
+          },
+          {
+            "id": "0-review-0",
+            "type": "check",
+            "value": "白いブロックで作った"
+          },
+          {
+            "id": "0-review-1",
+            "type": "check",
+            "value": "横15・奥行き21・高さ1になっている"
+          },
+          {
+            "id": "0-review-2",
+            "type": "check",
+            "value": "プログラムで作成した"
+          },
+          {
+            "id": "0-answer",
+            "type": "answer",
+            "value": "始点から横に14、奥行きに20離れた終点を指定すると、両端を含めて15×21になります。"
+          },
+          {
+            "id": "noel-1-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-2",
+        "title": "スポンジ生地を作ろう",
+        "blocks": [
+          {
+            "id": "1-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "1-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "1-2",
+            "type": "text",
+            "value": "お皿の上に茶色や黄色のブロックで四角い生地を作ろう。"
+          },
+          {
+            "id": "1-3",
+            "type": "hint",
+            "value": "座標を変えながら繰り返し配置してみよう。"
+          },
+          {
+            "id": "1-review-0",
+            "type": "check",
+            "value": "お皿の上に生地がある"
+          },
+          {
+            "id": "1-review-1",
+            "type": "check",
+            "value": "繰り返しでブロックを配置した"
+          },
+          {
+            "id": "1-answer",
+            "type": "answer",
+            "value": "座標を順番に変えながら生地のブロックを配置します。"
+          },
+          {
+            "id": "noel-2-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-3",
+        "title": "丸い断面を作ろう",
+        "blocks": [
+          {
+            "id": "2-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "2-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "2-2",
+            "type": "text",
+            "value": "スポンジの断面を丸くしよう。"
+          },
+          {
+            "id": "2-3",
+            "type": "hint",
+            "value": "行ごとに幅を変える方法や、中心からの距離で判定する方法があるよ。"
+          },
+          {
+            "id": "2-review-0",
+            "type": "check",
+            "value": "断面が丸い形になった"
+          },
+          {
+            "id": "2-review-1",
+            "type": "check",
+            "value": "行ごとの幅や条件を使って配置した"
+          },
+          {
+            "id": "2-answer",
+            "type": "answer",
+            "value": "中心付近を広く、上下の端を狭くすると円に近づきます。"
+          },
+          {
+            "id": "noel-3-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-4",
+        "title": "クリームを巻こう",
+        "blocks": [
+          {
+            "id": "3-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "3-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "3-2",
+            "type": "text",
+            "value": "白いブロックで断面にクリームの模様を描こう。"
+          },
+          {
+            "id": "3-3",
+            "type": "hint",
+            "value": "ドット絵のように座標を考えてみよう。"
+          },
+          {
+            "id": "3-review-0",
+            "type": "check",
+            "value": "白いクリームの模様が見える"
+          },
+          {
+            "id": "3-review-1",
+            "type": "check",
+            "value": "生地とクリームのブロックを使い分けた"
+          },
+          {
+            "id": "3-answer",
+            "type": "answer",
+            "value": "断面の座標を選び、クリームの部分だけ白いブロックに置き換えます。"
+          },
+          {
+            "id": "noel-4-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-5",
+        "title": "ケーキを伸ばそう",
+        "blocks": [
+          {
+            "id": "4-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "4-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "4-2",
+            "type": "text",
+            "value": "断面を奥行き方向に繰り返して丸太型にしよう。"
+          },
+          {
+            "id": "4-3",
+            "type": "hint",
+            "value": "同じ断面を奥行きの座標だけ変えて配置しよう。"
+          },
+          {
+            "id": "4-review-0",
+            "type": "check",
+            "value": "同じ断面が奥行き方向に続いている"
+          },
+          {
+            "id": "4-review-1",
+            "type": "check",
+            "value": "繰り返し処理を使った"
+          },
+          {
+            "id": "4-answer",
+            "type": "answer",
+            "value": "断面を作る処理を奥行きの座標を変えながら繰り返します。"
+          },
+          {
+            "id": "noel-5-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-6",
+        "title": "チョコレートを塗ろう",
+        "blocks": [
+          {
+            "id": "5-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "5-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "5-2",
+            "type": "text",
+            "value": "外側に濃い茶色のブロックを置こう。"
+          },
+          {
+            "id": "5-3",
+            "type": "hint",
+            "value": "断面を残し、外側だけ色を変えよう。"
+          },
+          {
+            "id": "5-review-0",
+            "type": "check",
+            "value": "外側が濃い茶色になった"
+          },
+          {
+            "id": "5-review-1",
+            "type": "check",
+            "value": "断面のクリーム模様が残っている"
+          },
+          {
+            "id": "5-answer",
+            "type": "answer",
+            "value": "側面の外周だけを濃い茶色に変更し、両端の断面を残します。"
+          },
+          {
+            "id": "noel-6-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      },
+      {
+        "id": "noel-7",
+        "title": "飾り付けをしよう",
+        "blocks": [
+          {
+            "id": "6-0",
+            "type": "video",
+            "value": ""
+          },
+          {
+            "id": "6-1",
+            "type": "heading",
+            "value": "ミッション"
+          },
+          {
+            "id": "6-2",
+            "type": "text",
+            "value": "白い粉砂糖や赤いイチゴ、緑の葉を自由に飾ろう。"
+          },
+          {
+            "id": "6-3",
+            "type": "hint",
+            "value": "色や位置を工夫しよう。"
+          },
+          {
+            "id": "6-review-0",
+            "type": "check",
+            "value": "好きな飾りを配置した"
+          },
+          {
+            "id": "6-review-1",
+            "type": "check",
+            "value": "プログラムを使って飾りを追加した"
+          },
+          {
+            "id": "6-answer",
+            "type": "answer",
+            "value": "白・赤・緑などのブロックを使って、自由に飾り付けましょう。"
+          },
+          {
+            "id": "noel-7-answer-image",
+            "type": "answer_image",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  }
+]
