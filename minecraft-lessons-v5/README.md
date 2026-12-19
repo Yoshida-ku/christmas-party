@@ -1,49 +1,35 @@
-# プログラミング教材室
+# クリスマスパーティー教材室（現行版）
 
-## 公開（GitHub Pages）
-1. GitHubで新しいリポジトリを作る（例: minecraft-lessons）。
-2. このフォルダ内のファイルをリポジトリのルートへアップロードし、mainにコミット。
-3. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save。
-4. 表示されるPagesのURLをiPadのSafariで開く。
+公開URL: https://yoshida-ku.github.io/christmas-party/minecraft-lessons-v5/
 
-## 教材追加・更新
-1. サイトの「教材編集」→「＋ 新規教材」または既存教材の編集。
-2. ステップや動画URL、画像、説明、ヒント等を追加。YouTubeの限定公開URLを利用可能（埋め込み許可が必要）。
-3. 「公開対象にする」にチェックし、「JSONを書き出す」。
-4. GitHubリポジトリの courses.json を書き出したファイルで置き換え、コミットする。
-5. Pagesの更新後、別端末で確認。編集済み端末はローカル編集が優先されるので、必要に応じて教材管理の「公開版に戻す」を使う（ローカル編集が消えるので先に書き出す）。
+## 講師向け：画像・動画の登録
+1. 「教材編集」から講師用アカウントでログインし、教材を開きます。
+2. 表紙画像、教材画像、解答画像、解説動画、答え合わせ動画の「アップロード」で端末内のファイルを選択します。
+3. アップロード完了を待ちます。既存の画像URL・YouTube URLも引き続き使用できます。
+4. 教材が公開対象になっていることを確認し、「保存・全iPadに公開」を押してください。
 
-## 注意
-- 管理画面は端末内の編集ツール。認証・サーバー保存・他端末への自動同期はない。サイト閲覧者は自分の端末内のみ編集可能。GitHubへの書き込み権限は付与されない。
-- JSONに含まれる下書きもGitHub Pagesから取得可能。秘密の下書きは公開リポジトリへアップロードしないこと。
-- 動画は未登録。完成見本は模式図。実際のMinecraftでの動作検証は未実施。
-- 進捗は端末・ブラウザ単位。画像ファイルは800KB以下を推奨。ブラウザ保存容量に上限があるため、定期的にJSONを保存する。
-- ローカル確認: `python -m http.server 8000` をフォルダ内で実行し http://localhost:8000 を開く。
+- 画像：PNG・JPEG・WebP・GIF、動画：MP4・WebM・MOV（いずれも1ファイル50 MiB以下）。iPadではMP4（H.264映像/AAC音声）を推奨します。拡張子だけでは再生互換性を保証できません。
+- Supabase Storage の lesson-media にファイル本体を保存し、教材JSONと端末内の下書きにはURLのみを登録します。既存のデータURL形式の画像も表示できます。
+- 動画は自動再生せず、preload="none" を指定しています。再生開始時の通信量は動画サイズに依存します。ブラウザが先読みする場合もあります。
+- ストレージは公開読み取りです。講師だけがアップロードできます。個人情報や非公開にすべき映像は登録しないでください。
+- 「外す」は教材上の参照だけを外します。共有・複製済みの教材を壊さないため、Storage内のファイルは自動削除しません。
+- 容量の大きな動画は事前圧縮を推奨します。通常のアップロードは失敗時に最初からやり直します。
 
-## 公式資料
+## 教材データ・進捗
+- 講師の編集内容は端末内の下書きに保存されます。公開操作でSupabaseの共有教材が更新されます。
+- 生徒端末は教材一覧で15秒間隔、または画面復帰時に共有教材を確認します。
+- iPad-01〜10の端末番号は端末内プロフィールです。進捗は端末ごと、ブラウザごとに保存されます。
+- 達成条件の確認後に答え合わせを表示します。確認チェック後に次のSTEPへ進めます。
+- 「授業リセット」は選択中の端末番号の進捗だけを初期化します。教材データを削除しません。
+- JSONの書き出しは教材の参照情報のバックアップであり、Storageにあるファイル本体は含まれません。
+
+## 開発
+GitHub Pages の main ブランチの minecraft-lessons-v5/ を配信しています。
+ローカル確認はフォルダ内で `python -m http.server 8000` を起動し、http://localhost:8000 を開きます。
+
+公式資料:
+- https://supabase.com/docs/guides/storage/uploads/standard-uploads
+- https://supabase.com/docs/guides/storage/uploads/resumable-uploads
+- https://supabase.com/docs/guides/storage/buckets/fundamentals
+- https://developer.mozilla.org/ja/docs/Web/HTML/Element/video
 - https://docs.github.com/ja/pages/getting-started-with-github-pages/creating-a-github-pages-site
-- https://support.google.com/youtube/answer/171780?hl=ja
-- https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage
-
-## 各STEPの答え合わせ（v2）
-教材編集で達成条件、解答・解説、解答画像、答え合わせ動画、解答コードを追加できます。生徒画面ではSTEP末尾にまとめて表示され、すべての達成条件にチェックするとクリアボタンが有効になります。自己採点方式です。既存の端末内教材を使う場合は、先にJSONを書き出してバックアップしてください。公開版の新しい教材を取り込むには「公開版に戻す」を使用します（端末内編集は破棄されます）。
-
-## v3：画像・解説と埋め込み動画
-- 各STEPの「答え合わせの編集」で解答画像をファイル選択し、解答・解説に文章を入力。画像を複数追加可能。生徒画面では「解答・完成見本を見る」に画像→解説の順で表示します。
-- 動画はMP4ファイルを選択するとページ内で試聴できます。「公開用の動画ファイルを保存」で指定名の動画を保存し、GitHubの `videos/` フォルダへアップロードしてください。動画選択直後の試聴はページを閉じるまで有効です。公開後はGitHub上の動画を再生します。JSONに動画本体は入りません。
-- YouTubeを使う場合は共有→埋め込むのiframeコードを貼り付けても構いません（YouTube URLも引き続き対応）。任意のHTMLは実行されません。
-- iPadではMP4（H.264/AAC）を推奨。GitHubのブラウザアップロードは1ファイル25MiBまで、通常のGitで100MiB超は不可。長い動画は圧縮またはYouTube埋め込みを利用してください。
-- 教材編集の後はJSONを書き出してGitHubの courses.json を更新してください。既存のローカル教材はそのまま使えます。新しい解答画像欄がない場合は「＋ 解答画像」を追加してください。
-- 参考: https://developer.mozilla.org/ja/docs/Web/HTML/Element/video , https://docs.github.com/ja/repositories/working-with-files/managing-large-files/about-large-files-on-github
-
-## Ver.4 クリスマスパーティー
-- 初回は端末番号 iPad-01〜10 を選択。台数は app.js の DEVICE_COUNT で変更できます。これは認証ではなく端末内のプロフィールです。同じ番号の他端末との同期・排他制御はありません。
-- 全達成条件をチェックすると答え合わせが表示され、確認チェック後に次へ進めます。目次は表示専用です。条件が未登録のSTEPはすぐに答え合わせが表示されます。
-- 進捗は端末番号別に localStorage に保存され、教材を開き直すと最初の未完了STEPから始まります。旧版の進捗は引き継ぎません。
-- 教材編集・公開方法は従来通り。公開ファイル内の解答を技術的に秘匿する仕組みではありません。編集画面も認証されていません。
-
-## Ver.5
-- 問題をページ先頭の強調枠に表示。達成条件・答え合わせの丸数字を削除。
-- 目次からクリア済みのSTEPと挑戦中のSTEPのみ移動可能。クリア済みは読み取り専用の復習モード。
-- ヘッダーの「授業リセット」で選択中の端末番号の全教材の進捗とチェックを初期化（確認ダイアログあり）。教材データ・端末番号は維持。他のiPadには反映されません。
-- iPadで確認するにはGitHub Pagesに展開したファイルを公開し、Safariで公開URLを開きます。

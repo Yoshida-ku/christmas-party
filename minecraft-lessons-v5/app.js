@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), app=$('#app');
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const types={text:'説明・問題文',heading:'見出し',video:'埋め込み動画',image:'画像',hint:'ヒント',answer:'解答・解説',answer_image:'解答画像',answer_video:'答え合わせ動画',answer_code:'解答コード',code:'コード',link:'外部リンク',check:'達成条件'};
+const types={text:'説明・問題文',heading:'見出し',video:'解説動画',image:'画像',hint:'ヒント',answer:'解答・解説',answer_image:'解答画像',answer_video:'答え合わせ動画',answer_code:'解答コード',code:'コード',link:'外部リンク',check:'達成条件'};
 const safeUrl=v=>{try{const u=new URL(v,location.href);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
 const mediaUrl=v=>{if(!v)return '';if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(v))return v;return safeUrl(v)};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -18,7 +18,7 @@ function deviceScreen(){app.innerHTML='<section class="panel device-select"><h1>
 $('#reset').onclick=()=>{if(!validDevice(device)){alert('端末番号を選んでください。');return}if(!confirm(device+' の今回の授業の進捗をすべてリセットしますか？ 教材は削除されません。'))return;try{localStorage.removeItem(profileKey('progress'));localStorage.removeItem(profileKey('checks'));progress={};selected='';step=0;goHome()}catch{alert('リセットできませんでした。')}};
 $('#device').onclick=()=>{preview=false;view='device';render()};
 
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(courses));return true}catch(e){alert('保存できませんでした。画像容量などを確認し、JSONを書き出してください。');return false}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(courses));return true}catch(e){alert('保存できませんでした。端末の保存容量を確認し、JSONを書き出してください。');return false}}
 function block(type,value=''){return {id:uid(),type,value}}
 function newStep(title='新しいステップ'){return {id:uid(),title,blocks:[block('video'),block('text'),block('check'),block('answer_image'),block('answer')]}}
 function newCourse(){return {id:uid(),title:'新しい教材',description:'',category:'Minecraft',cover:'',published:false,steps:[newStep()]}}
@@ -29,12 +29,11 @@ function goHome(){if(editingLocal&&sharedCourses)courses=structuredClone(sharedC
 function openCourse(id,p=false){selected=id;preview=p;const c=current();const first=c.steps.findIndex(s=>!progress[c.id]?.includes(s.id));step=p?0:first<0?c.steps.length-1:first;view='lesson';render();scrollTo(0,0)}
 function doneCount(c){return c.steps.filter(s=>progress[c.id]?.includes(s.id)).length}
 function youtube(v){try{let u=new URL(v);let id='';if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname))id=u.searchParams.get('v')||u.pathname.match(/^\/(embed|shorts|live)\/([^/]+)/)?.[2];return /^[\w-]{11}$/.test(id)?id:''}catch{return ''}}
-const videoFiles=new Map();
 function videoSource(value){const v=String(value||'').trim();const embedded=v.match(/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);return embedded?embedded[1].replace(/&amp;/g,'&'):v}
-function videoMarkup(value){const v=videoSource(value);if(!v)return '<div class="placeholder">▶ 動画は準備中です</div>';const id=youtube(v),url=safeUrl(v);if(id)return `<iframe class="video" title="教材動画" src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;if(videoFiles.has(v)||url&&/\.(mp4|webm|mov)([?#]|$)/i.test(url))return `<video class="video" controls playsinline preload="metadata" src="${esc(videoFiles.get(v)||url)}"></video>`;return '<div class="notice">動画を再生できません。MP4ファイルまたはYouTubeの埋め込みコードを登録してください。</div>'}
-function renderBlock(b){let v=esc(b.value);switch(b.type){case 'heading':return `<h2>${v}</h2>`;case 'video':return videoMarkup(b.value);case 'image':return b.value&&mediaUrl(b.value)?`<div class="block"><img src="${esc(mediaUrl(b.value))}" alt="教材の参考画像"></div>`:'';case 'hint':case 'answer':return `<details><summary>${b.type==='hint'?'💡 ヒントを見る':'解答を見る'}</summary><div class="block">${v}</div></details>`;case 'code':return `<pre><code>${v}</code></pre>`;case 'link':return safeUrl(b.value)?`<a class="btn" href="${esc(safeUrl(b.value))}" target="_blank" rel="noopener">参考ページを開く ↗</a>`:'';case 'check':return `<div class="block">☐ ${v}</div>`;default:return `<div class="block">${v}</div>`}}
+function videoMarkup(value){const v=videoSource(value);if(!v)return '<div class="placeholder">▶ 動画は準備中です</div>';const id=youtube(v),url=safeUrl(v);if(id)return `<iframe class="video" title="教材動画" loading="lazy" src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;if(url&&/\.(mp4|webm|mov)([?#]|$)/i.test(url))return `<video class="video" controls playsinline preload="none" src="${esc(url)}"></video>`;return '<div class="notice">動画を再生できません。MP4・WebM・MOVファイル、またはYouTubeのURLを登録してください。</div>'}
+function renderBlock(b){let v=esc(b.value);switch(b.type){case 'heading':return `<h2>${v}</h2>`;case 'video':return videoMarkup(b.value);case 'image':return b.value&&mediaUrl(b.value)?`<div class="block"><img loading="lazy" decoding="async" src="${esc(mediaUrl(b.value))}" alt="教材の参考画像"></div>`:'';case 'hint':case 'answer':return `<details><summary>${b.type==='hint'?'💡 ヒントを見る':'解答を見る'}</summary><div class="block">${v}</div></details>`;case 'code':return `<pre><code>${v}</code></pre>`;case 'link':return safeUrl(b.value)?`<a class="btn" href="${esc(safeUrl(b.value))}" target="_blank" rel="noopener">参考ページを開く ↗</a>`:'';case 'check':return `<div class="block">☐ ${v}</div>`;default:return `<div class="block">${v}</div>`}}
 function render(){if(view==='device')return deviceScreen();if(view==='home')return home();if(view==='lesson')return lesson();if(view==='admin')return admin();if(view==='edit')return editor()}
-function home(){app.innerHTML='<div class="hero"><div class="muted">LEARN · CREATE · PLAY</div><h1>🎄 クリスマスパーティー</h1>動画を見ながらプログラミングに挑戦しよう。</div><h2>教材一覧</h2><div class="tiles" id="tiles"></div>';for(const c of courses.filter(c=>c.published)){let el=document.createElement('article');el.className='tile';el.innerHTML=(c.cover&&mediaUrl(c.cover)?`<img src="${esc(mediaUrl(c.cover))}" alt="教材表紙">`:'<div class="placeholder">🧱 プログラミングミッション</div>')+`<p class="muted">${esc(c.category)} · ${c.steps.length} ステップ</p><h2>${esc(c.title)}</h2><p>${esc(c.description)}</p><div class="bar"><i style="width:${c.steps.length?100*doneCount(c)/c.steps.length:0}%"></i></div><p class="muted">${doneCount(c)} / ${c.steps.length} 完了</p>`;el.append(action('教材を開く →',()=>openCourse(c.id),'primary'));$('#tiles').append(el)}if(!$('#tiles').children.length)$('#tiles').textContent='公開教材はまだありません。'}
+function home(){app.innerHTML='<div class="hero"><div class="muted">LEARN · CREATE · PLAY</div><h1>🎄 クリスマスパーティー</h1>動画を見ながらプログラミングに挑戦しよう。</div><h2>教材一覧</h2><div class="tiles" id="tiles"></div>';for(const c of courses.filter(c=>c.published)){let el=document.createElement('article');el.className='tile';el.innerHTML=(c.cover&&mediaUrl(c.cover)?`<img loading="lazy" decoding="async" src="${esc(mediaUrl(c.cover))}" alt="教材表紙">`:'<div class="placeholder">🧱 プログラミングミッション</div>')+`<p class="muted">${esc(c.category)} · ${c.steps.length} ステップ</p><h2>${esc(c.title)}</h2><p>${esc(c.description)}</p><div class="bar"><i style="width:${c.steps.length?100*doneCount(c)/c.steps.length:0}%"></i></div><p class="muted">${doneCount(c)} / ${c.steps.length} 完了</p>`;el.append(action('教材を開く →',()=>openCourse(c.id),'primary'));$('#tiles').append(el)}if(!$('#tiles').children.length)$('#tiles').textContent='公開教材はまだありません。'}
 function lesson(){const c=current();if(!c||!c.steps.length)return goHome();step=Math.max(0,Math.min(step,c.steps.length-1));const first=c.steps.findIndex(x=>!progress[c.id]?.includes(x.id));if(!preview&&first>=0)step=Math.min(step,first);const s=c.steps[step];app.innerHTML=`${preview?'<div class="notice">講師用プレビュー（進捗は保存しません）</div>':''}<div class="row spread"><span class="muted">${esc(c.title)}</span><span class="muted">STEP ${step+1} / ${c.steps.length}</span></div><h1>${esc(s.title)}</h1><div class="layout"><aside class="navwrap panel"><div class="bar"><i style="width:${100*doneCount(c)/c.steps.length}%"></i></div><p class="muted">${doneCount(c)} / ${c.steps.length} 完了</p><div class="nav" id="nav"></div></aside><section class="panel" id="content"></section></div><div id="lessonActions" class="row spread stepnav"></div>`;c.steps.forEach((x,i)=>{const done=!preview&&progress[c.id]?.includes(x.id);const allowed=done||(!preview&&i===first);const el=document.createElement(allowed?'button':'div');el.className='tocitem '+(i===step?'active':done?'done':allowed?'available':'locked');el.textContent=(done?'✓ ':i===step||allowed?'▶ ':'🔒 ')+(i+1)+'. '+x.title;if(i===step)el.setAttribute('aria-current','step');if(allowed)el.onclick=()=>{step=i;render();scrollTo(0,0)};$('#nav').append(el)});
 const normal=s.blocks.filter(b=>b.type!=='check'&&!b.type.startsWith('answer'));const content=$('#content');const problem=document.createElement('section');problem.className='problem';problem.innerHTML='<div class="problem-label">今回の問題</div>'+normal.filter(b=>b.type==='text').map(renderBlock).join('');if(!normal.some(b=>b.type==='text'&&b.value.trim()))problem.innerHTML+='<p>先生の説明を聞いて挑戦しよう。</p>';content.append(problem);const media=document.createElement('section');media.innerHTML=normal.filter(b=>b.type!=='text'&&!(b.type==='heading'&&['ミッション','問題','今回の問題'].includes(b.value.trim()))).map(b=>b.type==='video'?'<h2>解説動画</h2>'+renderBlock(b):renderBlock(b)).join('');content.append(media);
 
@@ -56,30 +55,85 @@ function validate(data){return Array.isArray(data)&&data.every(c=>c&&typeof c.id
 function admin(){app.innerHTML='<h1>教材管理</h1><div class="notice">編集内容は端末内に下書き保存されます。「保存・全iPadに公開」で公開教材を配信します。個人情報は登録しないでください。</div><div class="row" id="adminActions"></div><input type="file" accept="application/json,.json" id="import" hidden><div id="list" class="tiles" style="margin-top:18px"></div>';put('adminActions',action('＋ 新規教材',()=>{let c=newCourse();courses.push(c);save();openEditor(c.id)},'primary'),action('JSONを書き出す',download),action('JSONを読み込む',()=>$('#import').click()),action('公開版に戻す',async()=>{if(!confirm('端末内の編集を破棄しますか？'))return;try{const rows=await request('/rest/v1/lesson_data?id=eq.1&select=courses,updated_at');if(!rows[0]||!validate(rows[0].courses))throw Error();courses=structuredClone(rows[0].courses.length?rows[0].courses:sharedCourses||[]);remoteVersion=rows[0].updated_at;sharedReady=true;localStorage.removeItem(storageKey);render()}catch{alert('公開データを読み込めませんでした')}}));syncControls('adminActions');put('adminActions',action('講師ログアウト',()=>{teacherToken='';goHome();pullShared(true)}));$('#import').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!validate(data))throw Error();if(confirm('現在の教材を読み込んだデータで置き換えますか？')){courses=data;save();render()}}catch{alert('教材JSONの形式が正しくありません')}};for(const c of courses){let el=document.createElement('article');el.className='tile';el.innerHTML=`<p class="muted">${c.published?'公開設定':'下書き'} · ${c.steps.length} ステップ</p><h2>${esc(c.title)}</h2>`;let row=document.createElement('div');row.className='row';row.append(action('編集',()=>openEditor(c.id),'primary'),action('プレビュー',()=>openCourse(c.id,true),'',!c.steps.length),action('複製',()=>{let n=structuredClone(c);n.id=uid();n.title+='（コピー）';n.published=false;courses.push(n);save();render()}),action('削除',()=>{if(confirm('この教材を削除しますか？')){courses=courses.filter(x=>x.id!==c.id);save();render()}},'danger'));el.append(row);$('#list').append(el)}}
 function openEditor(id){editId=id;editStep=0;view='edit';render();scrollTo(0,0)}
 function field(parent,label,value,onchange,multi=false){let l=document.createElement('label');l.textContent=label;let el=document.createElement(multi?'textarea':'input');el.value=value||'';el.oninput=()=>{onchange(el.value);save()};l.append(el);parent.append(l);return el}
-function videoEditor(el,b){
- const f=document.createElement('input');f.type='file';f.accept='video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov';el.append(f);
- const path=field(el,'YouTube埋め込みコード / 登録済み動画',b.value,v=>b.value=v,true);
- const note=document.createElement('p');note.className='muted';note.textContent='動画を選択するとクラウドに保存されます。MP4推奨、50MB以下。';el.append(note);
- const player=document.createElement('div');player.innerHTML=videoMarkup(b.value);el.append(player);
- path.addEventListener('change',()=>{b.value=videoSource(path.value);path.value=b.value;save();player.innerHTML=videoMarkup(b.value)});
- f.onchange=async()=>{const file=f.files[0];if(!file)return;const ext=file.name.match(/\.(mp4|webm|mov)$/i)?.[1].toLowerCase();if(!ext)return alert('MP4、WebM、MOVを選択してください');f.disabled=true;note.textContent='アップロード中…';try{const url=await uploadMedia(file,ext);b.value=url;path.value=url;save();player.innerHTML=videoMarkup(url);note.textContent='保存済み。全iPadに公開できます。'}catch(e){note.textContent=e.message;alert(e.message)}finally{f.disabled=false}};
+const MEDIA_TYPES={
+ image:{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'},
+ video:{mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'}
+};
+const MEDIA_LIMIT=50*1024*1024;
+function mediaFileType(file,kind){
+ const formats=MEDIA_TYPES[kind],ext=file.name.match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase();
+ const mime=ext&&formats[ext];
+ if(!mime)throw Error(kind==='video'?'MP4・WebM・MOVを選択してください':'PNG・JPEG・WebP・GIFを選択してください');
+ if(file.size===0)throw Error('ファイルが空です');
+ if(file.size>MEDIA_LIMIT)throw Error('50MB以下のファイルを選んでください');
+ if(file.type&&file.type!=='application/octet-stream'&&file.type.toLowerCase()!==mime)throw Error('ファイルの形式と拡張子が一致しません');
+ return {ext:ext==='jpeg'?'jpg':ext,mime};
+}
+const mediaUploading=new WeakSet();
+function mediaEditor(parent,target,key,kind,alive,cover=false){
+ const isVideo=kind==='video',label=document.createElement('label'),input=document.createElement('input');
+ label.textContent=cover?'表紙画像をアップロード':isVideo?'動画ファイルをアップロード':'画像ファイルをアップロード';
+ input.type='file';input.accept=Object.keys(MEDIA_TYPES[kind]).map(ext=>'.'+ext).concat([...new Set(Object.values(MEDIA_TYPES[kind]))]).join(',');
+ label.append(input);parent.append(label);
+ const note=document.createElement('p');note.className='muted';note.setAttribute('role','status');
+ const instruction=isVideo?'MP4推奨（H.264/AAC）。50MB以下。YouTubeへのアップロードは不要です。':'PNG・JPEG・WebP・GIF、50MB以下。';
+ note.textContent=instruction;parent.append(note);
+ const meter=document.createElement('progress');meter.max=100;meter.hidden=true;meter.setAttribute('aria-label','アップロード進捗');parent.append(meter);
+ const player=document.createElement('div');
+ const show=()=>{if(isVideo){player.innerHTML=videoMarkup(target[key]);return}player.replaceChildren();const url=mediaUrl(target[key]);if(url){const img=document.createElement('img');img.className='edit-image';img.src=url;img.alt=cover?'現在の表紙画像':'登録済み画像';player.append(img)}};
+ let path=null;
+ if(!cover){
+  const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent=isVideo?'URL・YouTubeで登録（任意）':'画像URLで登録（任意）';details.append(summary);
+  path=field(details,isVideo?'動画URL・YouTube埋め込みコード':'画像URL・ファイルパス',target[key].startsWith('data:')?'':target[key],v=>{target[key]=isVideo?videoSource(v):v},isVideo);
+  path.addEventListener('change',()=>{path.value=target[key];show();remove.hidden=!target[key]});parent.append(details);
+ }
+ parent.append(player);show();
+ const remove=action(cover?'表紙画像を外す':isVideo?'動画を外す':'画像を外す',()=>{target[key]='';if(path)path.value='';save();show();note.textContent=instruction;remove.hidden=true},'danger');
+ remove.hidden=!target[key];parent.append(remove);
+ if(mediaUploading.has(target)){input.disabled=true;if(path)path.disabled=true;remove.disabled=true;note.textContent='アップロード中…'}
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file||mediaUploading.has(target))return;
+  let format;try{format=mediaFileType(file,kind)}catch(e){note.textContent=e.message;input.value='';return}
+  const token=teacherToken;
+  mediaUploading.add(target);input.disabled=true;if(path)path.disabled=true;remove.disabled=true;
+  note.textContent='アップロード中…';meter.removeAttribute('value');meter.hidden=false;
+   try{
+   const url=await uploadMedia(file,format,percent=>{meter.value=percent;note.textContent='アップロード中… '+percent+'%'});
+   if(!token||teacherToken!==token||!editingLocal||!alive())throw Error('編集対象が変更されました。再度選択してください。');
+   target[key]=url;if(path)path.value=url;const saved=save();show();remove.hidden=false;
+   note.textContent=saved?'アップロード完了。「保存・全iPadに公開」で反映できます。':'アップロード完了。下書き保存に失敗したため、JSONを書き出すか公開してください。';
+  }catch(e){note.textContent=e.message;alert(e.message)}
+  finally{mediaUploading.delete(target);input.disabled=false;if(path)path.disabled=false;remove.disabled=false;input.value='';meter.hidden=true;if(!parent.isConnected&&view==='edit'&&alive()&&editingLocal)render()}
+ };
 }
 function move(a,i,d){let j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
-function editor(){let c=editing();if(!c)return goAdmin();app.innerHTML='<div class="row spread" id="topEdit"></div><h1>教材エディター</h1><div class="panel" id="metadata"></div><h2>ステップ</h2><div class="nav row" id="stepList"></div><div class="panel" id="stepEdit" style="margin-top:12px"></div>';put('topEdit',action('← 教材管理',goAdmin),action('プレビュー',()=>openCourse(c.id,true),'',!c.steps.length),action('JSONを書き出す',download,'primary'));syncControls('topEdit');let meta=$('#metadata');field(meta,'タイトル',c.title,v=>c.title=v);field(meta,'説明',c.description,v=>c.description=v,true);field(meta,'カテゴリー',c.category,v=>c.category=v);const coverLabel=document.createElement('label');coverLabel.textContent='表紙画像（ファイルから追加）';const coverInput=document.createElement('input');coverInput.type='file';coverInput.accept='image/png,image/jpeg,image/webp,image/gif';coverLabel.append(coverInput);meta.append(coverLabel);const coverHelp=document.createElement('p');coverHelp.className='muted';coverHelp.textContent='画像を選択すると教材に埋め込まれます。50MB以下のPNG・JPEG・WebP・GIFに対応。公開すると全iPadで表示されます。';meta.append(coverHelp);if(c.cover&&mediaUrl(c.cover)){const coverPreview=document.createElement('img');coverPreview.className='edit-image';coverPreview.src=mediaUrl(c.cover);coverPreview.alt='現在の表紙画像';meta.append(coverPreview);meta.append(action('表紙画像を削除',()=>{c.cover='';save();render()},'danger'))}coverInput.onchange=async()=>{const file=coverInput.files[0];if(!file)return;const ext=({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif' })[file.type];if(!ext)return alert('PNG・JPEG・WebP・GIFを選択してください');coverInput.disabled=true;coverHelp.textContent='アップロード中…';try{c.cover=await uploadMedia(file,ext);save();if(view==='edit'&&editId===c.id)render()}catch(e){coverHelp.textContent=e.message;alert(e.message)}finally{coverInput.disabled=false}};let l=document.createElement('label'),chk=document.createElement('input');chk.type='checkbox';chk.checked=c.published;chk.onchange=()=>{c.published=chk.checked;save()};l.append(chk,' 公開対象にする（保存・全iPadに公開で反映）');meta.append(l);let nav=$('#stepList');c.steps.forEach((s,i)=>nav.append(action(`${i+1}. ${s.title}`,()=>{editStep=i;render()},i===editStep?'active':'')));nav.append(action('＋ ステップ',()=>{c.steps.push(newStep());editStep=c.steps.length-1;save();render()},'primary'));let s=c.steps[editStep],p=$('#stepEdit');if(!s){p.textContent='ステップを追加してください。';return}field(p,'ステップ名',s.title,v=>s.title=v);let row=document.createElement('div');row.className='row';row.append(action('↑ 前へ',()=>{let i=editStep;editStep--;move(c.steps,i,-1)},'',editStep===0),action('↓ 後へ',()=>{let i=editStep;editStep++;move(c.steps,i,1)},'',editStep===c.steps.length-1),action('ステップ削除',()=>{if(confirm('削除しますか？')){c.steps.splice(editStep,1);editStep=Math.max(0,editStep-1);save();render()}},'danger'));p.append(row);const normal=document.createElement('section'),reviewEdit=document.createElement('section');normal.innerHTML='<h2>教材内容</h2>';reviewEdit.className='review';reviewEdit.innerHTML='<h2>答え合わせの編集</h2><p>解答画像と解説を登録できます。画像は複数追加できます。</p>';p.append(normal,reviewEdit);s.blocks.forEach((b,i)=>{let el=document.createElement('div');el.className='editor-block';let title=document.createElement('strong');title.textContent=`${i+1}. ${types[b.type]}`;el.append(title);if(['video','answer_video'].includes(b.type)){videoEditor(el,b)}else if(['image','answer_image'].includes(b.type)){field(el,'画像URL・ファイルパス（任意）',b.value.startsWith('data:')?'':b.value,v=>b.value=v);if(b.value&&mediaUrl(b.value)){const im=document.createElement('img');im.className='edit-image';im.src=mediaUrl(b.value);im.alt='登録済み画像';el.append(im)}}else{field(el,types[b.type],b.value,v=>b.value=v,!['link','heading'].includes(b.type));}if(['image','answer_image'].includes(b.type)){let f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp,image/gif';f.onchange=()=>{let file=f.files[0];if(!file)return;if(file.size>800000){alert('画像は800KB以下にしてください');return}let r=new FileReader();r.onload=()=>{b.value=String(r.result);save();render()};r.readAsDataURL(file)};el.append(f);const help=document.createElement('p');help.className='muted';help.textContent='画像ファイルを選択（800KB以下）。複数画像は解答画像ブロックを追加してください。';el.append(help)}let r=document.createElement('div');r.className='row';r.append(action('↑',()=>move(s.blocks,i,-1),'',i===0),action('↓',()=>move(s.blocks,i,1),'',i===s.blocks.length-1),action('複製',()=>{s.blocks.splice(i+1,0,{...b,id:uid()});save();render()}),action('削除',()=>{s.blocks.splice(i,1);save();render()},'danger'));el.append(r);(b.type==='check'||b.type.startsWith('answer')?reviewEdit:normal).append(el)});for(const [parent,isReview] of [[normal,false],[reviewEdit,true]]){let add=document.createElement('div');add.className='row';Object.entries(types).filter(([k])=>(k==='check'||k.startsWith('answer'))===isReview).forEach(([k,v])=>add.append(action('＋ '+v,()=>{s.blocks.push(block(k));save();render()})));parent.append(add)}}
+function editor(){let c=editing();if(!c)return goAdmin();app.innerHTML='<div class="row spread" id="topEdit"></div><h1>教材エディター</h1><div class="panel" id="metadata"></div><h2>ステップ</h2><div class="nav row" id="stepList"></div><div class="panel" id="stepEdit" style="margin-top:12px"></div>';put('topEdit',action('← 教材管理',goAdmin),action('プレビュー',()=>openCourse(c.id,true),'',!c.steps.length),action('JSONを書き出す',download,'primary'));syncControls('topEdit');let meta=$('#metadata');field(meta,'タイトル',c.title,v=>c.title=v);field(meta,'説明',c.description,v=>c.description=v,true);field(meta,'カテゴリー',c.category,v=>c.category=v);mediaEditor(meta,c,'cover','image',()=>courses.includes(c),true);let l=document.createElement('label'),chk=document.createElement('input');chk.type='checkbox';chk.checked=c.published;chk.onchange=()=>{c.published=chk.checked;save()};l.append(chk,' 公開対象にする（保存・全iPadに公開で反映）');meta.append(l);let nav=$('#stepList');c.steps.forEach((s,i)=>nav.append(action(`${i+1}. ${s.title}`,()=>{editStep=i;render()},i===editStep?'active':'')));nav.append(action('＋ ステップ',()=>{c.steps.push(newStep());editStep=c.steps.length-1;save();render()},'primary'));let s=c.steps[editStep],p=$('#stepEdit');if(!s){p.textContent='ステップを追加してください。';return}field(p,'ステップ名',s.title,v=>s.title=v);let row=document.createElement('div');row.className='row';row.append(action('↑ 前へ',()=>{let i=editStep;editStep--;move(c.steps,i,-1)},'',editStep===0),action('↓ 後へ',()=>{let i=editStep;editStep++;move(c.steps,i,1)},'',editStep===c.steps.length-1),action('ステップ削除',()=>{if(confirm('削除しますか？')){c.steps.splice(editStep,1);editStep=Math.max(0,editStep-1);save();render()}},'danger'));p.append(row);const normal=document.createElement('section'),reviewEdit=document.createElement('section');normal.innerHTML='<h2>教材内容</h2>';reviewEdit.className='review';reviewEdit.innerHTML='<h2>答え合わせの編集</h2><p>解答画像・解説・答え合わせ動画を登録できます。</p>';p.append(normal,reviewEdit);s.blocks.forEach((b,i)=>{let el=document.createElement('div');el.className='editor-block';let title=document.createElement('strong');title.textContent=`${i+1}. ${types[b.type]}`;el.append(title);if(['video','answer_video','image','answer_image'].includes(b.type)){const kind=b.type.endsWith('video')?'video':'image';mediaEditor(el,b,'value',kind,()=>courses.includes(c)&&c.steps.includes(s)&&s.blocks.includes(b))}else{field(el,types[b.type],b.value,v=>b.value=v,!['link','heading'].includes(b.type));}let r=document.createElement('div');r.className='row';r.append(action('↑',()=>move(s.blocks,i,-1),'',i===0),action('↓',()=>move(s.blocks,i,1),'',i===s.blocks.length-1),action('複製',()=>{s.blocks.splice(i+1,0,{...b,id:uid()});save();render()}),action('削除',()=>{s.blocks.splice(i,1);save();render()},'danger'));el.append(r);(b.type==='check'||b.type.startsWith('answer')?reviewEdit:normal).append(el)});for(const [parent,isReview] of [[normal,false],[reviewEdit,true]]){let add=document.createElement('div');add.className='row';Object.entries(types).filter(([k])=>(k==='check'||k.startsWith('answer'))===isReview).forEach(([k,v])=>add.append(action('＋ '+v,()=>{s.blocks.push(block(k));save();render()})));parent.append(add)}}
 
 const API='https://xqqnqxmjhisprvrlsxxt.supabase.co';
 const KEY='sb_publishable_BVcihz5TOJRHFU1OtEPqQg_aXCD_NZ0';
 let teacherToken='', remoteVersion='', syncBusy=false, editingLocal=false, sharedReady=false, sharedCourses=null;
 let uploadsPending=0;
-async function uploadMedia(file,ext){
+async function uploadMedia(file,{ext,mime},onProgress=()=>{}){
  if(!teacherToken)throw Error('講師ログインが必要です');
- if(file.size>50*1024*1024)throw Error('50MB以下のファイルを選んでください');
+ if(file.size>MEDIA_LIMIT)throw Error('50MB以下のファイルを選んでください');
  const path=uid()+'.'+ext;
  uploadsPending++;
  try{
- const res=await fetch(API+'/storage/v1/object/lesson-media/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+teacherToken,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
- if(!res.ok)throw Error('アップロード失敗 ('+res.status+') '+(await res.text()).slice(0,180));
- return API+'/storage/v1/object/public/lesson-media/'+path;
+  await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();
+   xhr.open('POST',API+'/storage/v1/object/lesson-media/'+path);
+   xhr.setRequestHeader('apikey',KEY);
+   xhr.setRequestHeader('Authorization','Bearer '+teacherToken);
+   xhr.setRequestHeader('Content-Type',mime);
+   xhr.setRequestHeader('x-upsert','false');
+   xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.min(99,Math.floor(100*e.loaded/e.total)))};
+   xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(Error('アップロード失敗 ('+xhr.status+')。'+(xhr.status===401||xhr.status===403?'講師として再ログインしてください。':xhr.status===413?'ファイルが大きすぎます。':'通信状況と容量を確認して再試行してください。')));
+   xhr.onerror=()=>reject(Error('通信エラー。接続を確認して再試行してください。'));
+   xhr.onabort=()=>reject(Error('アップロードが中断されました。'));
+   xhr.send(file);
+  });
+  onProgress(100);
+  return API+'/storage/v1/object/public/lesson-media/'+path;
  }finally{uploadsPending--}
 }
 async function request(path, opts={}) {
@@ -132,7 +186,6 @@ async function publishShared(){
  if(!confirm('公開設定の教材を全iPadに配信しますか？ 下書きは共有されません。'))return;
  const snapshot=courses.filter(c=>c.published);
  if(!validate(snapshot))return alert('教材の形式が正しくありません');
- if(snapshot.some(c=>c.steps.some(s=>s.blocks.some(b=>['video','answer_video'].includes(b.type)&&videoFiles.has(b.value)))))return alert('未公開の動画があります。先にGitHubへ動画をアップロードし、ページを開き直して確認してください。');
  try{
  const rows=await request('/rest/v1/lesson_data?id=eq.1&updated_at=eq.'+encodeURIComponent(remoteVersion),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({courses:snapshot,updated_at:new Date().toISOString()})});
  if(!rows.length)throw Error('他の講師による更新または権限エラー');
