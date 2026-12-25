@@ -151,7 +151,7 @@ function xmlValue(node,key){
  const value=Array.from(node.children).find(el=>el.localName==='value'&&el.getAttribute('name')===key);
  return value?.querySelector('field')?.textContent||'';
 }
-function nativeBlockDiagram(xml){
+function nativeBlockDiagram(xml,includeEvent=true){
  const root=new DOMParser().parseFromString(xml,'application/xml').documentElement;
  const first=xmlChild(root,'block');
  const dir=(v)=>v.split('.').pop().toUpperCase();
@@ -161,7 +161,7 @@ function nativeBlockDiagram(xml){
   while(b){
    let type=b.getAttribute('type'),a=key=>xmlValue(b,key),line='';
    switch(type){
-    case 'minecraftOnChat':result+='<div class="guide-event">チャットで <strong>'+esc(a('command'))+'</strong> と入力したとき</div>'+walk(xmlChild(xmlChild(b,'statement'),'block'));break;
+    case 'minecraftOnChat':result+=(includeEvent?'<div class="guide-event">チャットで <strong>'+esc(a('command'))+'</strong> と入力したとき</div>':'')+walk(xmlChild(xmlChild(b,'statement'),'block'));break;
     case 'controls_repeat_ext':result+='<div class="guide-loop"><div class="guide-repeat">↻ '+esc(a('TIMES'))+' 回くりかえす</div><div class="guide-inner">'+walk(xmlChild(xmlChild(b,'statement'),'block'))+'</div></div>';break;
     case 'minecraftAgentTeleport':line='agent.teleportToPlayer()';break;
     case 'minecraftAgentMove':line='agent.move('+dir(a('direction'))+', '+a('blocks')+')';break;
@@ -179,14 +179,61 @@ function nativeBlockDiagram(xml){
  }
  return walk(first);
 }
+// Coordinates refer to the unchanged native MakeCode screenshots.
+// STEP 3–5 rework the tail after STEP 1; STEP 6–9 append outside the prior loop.
+const originalJoinSteps={
+  2:{previous:1,replace:false,note:'STEP1の最後のブロックの下につなげよう。'},
+  3:{previous:1,replace:true,note:'STEP1はそのまま。STEP2で作った部分を、この形に組みかえよう。'},
+  4:{previous:1,replace:true,note:'STEP1はそのまま。STEP3で作った部分を、この形に組みかえよう。'},
+  5:{previous:1,replace:true,note:'STEP1はそのまま。STEP4で作った部分を、この形に組みかえよう。'},
+  6:{previous:5,replace:false,note:'STEP5のいちばん外側のくりかえしの下につなげよう。'},
+  7:{previous:6,replace:false,note:'STEP6のいちばん外側のくりかえしの下につなげよう。'},
+  8:{previous:7,replace:false,note:'STEP7のいちばん外側のくりかえしの下につなげよう。'},
+  9:{previous:8,replace:false,note:'STEP8のいちばん外側のくりかえしの下につなげよう。'}
+};
+const originalImageUrl=key=>'/creeper-blocks/step-'+key+'.webp?v=1';
 function originalAnswerMarkup(s){
- const xml=creeperOriginalXml[s.originalBlockKey];
- return '<h3>正しいブロック</h3><section class="block-guide"><div class="guide-display"><div class="guide-diagram" id="solutionDiagram">'+nativeBlockDiagram(xml)+'</div><div class="guide-official" id="solutionOfficial" hidden></div></div><p id="solutionStatus" class="muted" role="status">画像を読み込み中…</p></section>';
+ const key=String(s.originalBlockKey),xml=creeperOriginalXml[key],join=originalJoinSteps[key];
+ const title=join?(join.replace?'今回組みかえるブロック':'今回追加するブロック'):'正しいブロック';
+ const instruction=join?'<p class="guide-join-instruction">'+esc(join.note)+'</p>':'';
+ return '<h3>'+title+'</h3><section class="block-guide">'+instruction+'<div class="guide-display"><div class="guide-diagram" id="solutionDiagram">'+nativeBlockDiagram(xml,!join)+'</div><div class="guide-official" id="solutionOfficial" hidden></div></div><p id="solutionStatus" class="muted" role="status">画像を読み込み中…</p></section>';
+}
+function originalLoadImage(key){
+ return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=originalImageUrl(key);});
+}
+// Show the previous tail and the current stage as one visible stack. The blue
+// chat header and the previous blue footer are clipped, not redrawn. Preserve
+// the previous block's connection tab at the seam with a small native-image clip.
+function originalJoinedMarkup(key,join,previous,current){
+ const pw=previous.naturalWidth,ph=previous.naturalHeight,cw=current.naturalWidth,ch=current.naturalHeight;
+ const prevTop=join.previous===1?420:ph-160,prevEnd=ph-32;
+ const prevHeight=prevEnd-prevTop,prevWidth=join.previous===1?434:Math.min(pw,456);
+ const top=48,currentHeight=ch-top,w=Math.max(prevWidth,cw),h=prevHeight+currentHeight;
+ const clip=(step,iw,ih,x,y,width,height,sourceX,sourceY,cls)=>'<div class="guide-join-clip '+cls+'" aria-hidden="true" style="left:'+x+'px;top:'+y+'px;width:'+width+'px;height:'+height+'px"><img alt="" src="'+originalImageUrl(step)+'" style="width:'+iw+'px;height:'+ih+'px;left:'+(-sourceX)+'px;top:'+(-sourceY)+'px"></div>';
+ return '<div class="guide-join-key"><span>STEP'+join.previous+'の最後（そのまま）</span><span class="guide-join-key-current"><i></i>枠の中が今回の部分</span></div>'+
+  '<div class="guide-join-stack" role="img" aria-label="STEP'+join.previous+'の最後につながるSTEP'+key+'の'+(join.replace?'組みかえ':'追加')+'部分" style="width:'+w+'px;height:'+h+'px">'+
+  clip(join.previous,pw,ph,0,0,prevWidth,prevHeight,0,prevTop,'guide-join-previous')+
+  clip(key,cw,ch,0,prevHeight,cw,currentHeight,0,top,'guide-join-current')+
+  clip(join.previous,pw,ph,30,prevHeight,34,9,30,prevEnd,'guide-join-tab')+
+  '<div class="guide-join-outline" aria-hidden="true" style="top:'+prevHeight+'px;width:'+cw+'px;height:'+currentHeight+'px"></div></div>';
+}
+async function renderJoinedOriginal(key,join,holder,diagram,status){
+ try{
+  const [previous,current]=await Promise.all([originalLoadImage(join.previous),originalLoadImage(key)]);
+  if(!holder.isConnected)return;
+  holder.innerHTML=originalJoinedMarkup(key,join,previous,current);
+  holder.hidden=false;diagram.hidden=true;status.textContent='';status.hidden=true;
+ }catch(e){
+  if(!holder.isConnected)return;
+  status.hidden=false;status.textContent='画像を開けなかったため、今回の組み方を図で表示しています。';
+ }
 }
 function renderOriginal(s){
  const key=String(s.originalBlockKey),holder=document.querySelector('#solutionOfficial'),diagram=document.querySelector('#solutionDiagram'),status=document.querySelector('#solutionStatus');
- if(!/^[1-9]$/.test(key)||!holder||holder.dataset.requested)return;
+ if(!/^[1-9]$/.test(key)||!holder||holder.dataset.requested||!diagram||!status)return;
  holder.dataset.requested='true';holder.dataset.original='true';
+ const join=originalJoinSteps[key];
+ if(join){renderJoinedOriginal(key,join,holder,diagram,status);return;}
  // Captured from the native MakeCode XML renderer, not regenerated from JS.
- showGuidePicture('/creeper-blocks/step-'+key+'.webp?v=1',holder,diagram,status);
+ showGuidePicture(originalImageUrl(key),holder,diagram,status);
 }
