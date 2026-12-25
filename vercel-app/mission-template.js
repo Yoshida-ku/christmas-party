@@ -5,6 +5,7 @@ const MISSION_MATERIALS_EXAMPLE = ':::materials\n1 | 黒の羊毛 | 1\n2 | 緑�
 const MISSION_SETUP_EXAMPLE = ':::setup\n新しいプロジェクトを作る | チャットコマンド | run\n:::';
 const MISSION_NEXT_EXAMPLE = ':::next\nエージェントの真下からブロックを置き始めるよ。\n:::';
 const MISSION_HINTBLOCKS_EXAMPLE = ':::hintblocks\nloop | □ 回くりかえす\n  block | □\n  block | □\n:::';
+const MISSION_REASON_EXAMPLE = ':::reason\n8回くりかえす | 1個置いて前に進む動きを8回行うから、羊毛が8個ならぶよ。 | A/K/K/K/K/K/K/K/K | 上から見た図（上が前）\n:::';
 const MISSION_TEMPLATE_EXAMPLE = [
   '## エージェントと材料のじゅんびをしよう！',
   MISSION_SETUP_EXAMPLE,
@@ -43,10 +44,41 @@ function renderMissionHintBlocks(roots){
     :'<div class="hint-diagram-block">'+label(n.label)+'</div>';
   return '<div class="hint-diagram" role="group" aria-label="組み立て方のヒント">'+roots.map(row).join('')+'</div>';
 }
+// Each row links one command to its effect, with an optional simple grid.
+function parseMissionReason(rows){
+  if(rows.length>8)return null;
+  const items=[];
+  for(const row of rows){
+    const f=row.split('|').map(s=>s.trim());
+    if((f.length!==2&&f.length!==4)||f.some(s=>!s)||f[0].length>100||f[1].length>350)return null;
+    let grid=null,label='';
+    if(f.length===4){
+      grid=f[2].split('/');label=f[3];
+      const w=grid[0].length;
+      if(!w||w>16||grid.length>16||label.length>100||grid.some(r=>r.length!==w||!/^[KGWRAk.PS]+$/.test(r)))return null;
+    }
+    items.push({command:f[0],why:f[1],grid,label});
+  }
+  return {type:'reason',items};
+}
+function renderMissionReason(items){
+  const cellLabels={K:'黒の羊毛',G:'緑の羊毛',W:'白の羊毛',R:'赤の羊毛',A:'エージェント',k:'黒の羊毛とエージェント','.':'空き',P:'プレイヤー',S:'置き始める場所'};
+  const cellClasses={K:'black',G:'green',W:'white',R:'red',A:'agent',k:'black', '.':'empty',P:'player',S:'start'};
+  const graphic=item=>{
+    if(!item.grid)return '';
+    const {grid,label}=item,chars=grid.join(''),cols=grid[0].length;
+    const cells=chars.split('').map(c=>'<span class="reason-cell reason-cell-'+cellClasses[c]+'" title="'+cellLabels[c]+'" aria-hidden="true">'+(c==='A'||c==='k'?'<span class="reason-agent">エ</span>':c==='P'?'人':c==='S'?'●':'')+'</span>').join('');
+    const legends=[chars.includes('A')||chars.includes('k')?'エ：エージェント':'',chars.includes('P')?'人：自分':'',chars.includes('S')?'●：置き始める場所':''].filter(Boolean).join(' ／ ');
+    const unit=Math.min(20,Math.floor(220/cols),Math.floor(170/grid.length));
+    return '<div class="reason-graphic"><div class="reason-grid" role="img" aria-label="'+esc(label)+'" style="--reason-cols:'+cols+';--reason-unit:'+unit+'px">'+cells+'</div><div class="reason-caption">'+esc(label)+'</div>'+(legends?'<div class="reason-legend">'+esc(legends)+'</div>':'')+'</div>';
+  };
+  return '<section class="answer-reason" aria-label="プログラムの動きの解説"><h3>どうしてこのプログラムになるの？</h3>'+items.map(item=>'<article class="reason-card'+(item.grid?' has-grid':'')+'"><div class="reason-copy"><strong class="reason-command">'+esc(item.command)+'</strong><p>'+esc(item.why)+'</p></div>'+graphic(item)+'</article>').join('')+'</section>';
+}
 function parseMissionDirective(type, body) {
   if(type==='hintblocks'){const roots=parseMissionHintBlocks(body);return roots?{type,roots}:null}
   const rows = body.split('\n').map(s=>s.trim()).filter(Boolean);
   if (!rows.length) return null;
+  if(type==='reason')return parseMissionReason(rows);
   if (type === 'materials') {
     if (rows.length > 27) return null;
     const items=[];
@@ -77,10 +109,10 @@ function missionParts(value){
     const line=lines[i], marker=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if(fence){plain.push(line);if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&!marker[2].trim())fence=null;continue}
     if(marker){fence=marker[1];plain.push(line);continue}
-    const opening=/^:::(materials|setup|next|hintblocks)\s*$/.exec(line);
+    const opening=/^:::(materials|setup|next|hintblocks|reason)\s*$/.exec(line);
     if(!opening){plain.push(line);continue}
     let end=i+1;
-    while(end<lines.length&&!/^:::\s*$/.test(lines[end])&&!/^:::(?:materials|setup|next|hintblocks)\s*$/.test(lines[end]))end++;
+    while(end<lines.length&&!/^:::\s*$/.test(lines[end])&&!/^:::(?:materials|setup|next|hintblocks|reason)\s*$/.test(lines[end]))end++;
     if(end>=lines.length||!/^:::\s*$/.test(lines[end])){plain.push(line);continue}
     const parsed=parseMissionDirective(opening[1],lines.slice(i+1,end).join('\n'));
     if(!parsed){plain.push(...lines.slice(i,end+1));i=end;continue}
@@ -88,6 +120,7 @@ function missionParts(value){
   }
   flush();return parts;
 }
+function hasMissionReason(value){return missionParts(value).some(p=>p.type==='reason')}
 function hasMissionDirectives(value){return missionParts(value).some(p=>p.type!=='markdown')}
 function renderMissionMarkdown(value,renderPlain){
   const parts=missionParts(value);
@@ -97,7 +130,9 @@ function renderMissionMarkdown(value,renderPlain){
     if(part.type==='markdown')return normal(part.body);
     if(part.type==='setup')return '<div class="mission-setup"><strong>'+esc(part.title)+'</strong>'+(part.command?'<span class="mission-command">'+esc(part.label)+' <code>'+esc(part.command)+'</code></span>':'')+'</div>';
     if(part.type==='hintblocks')return renderMissionHintBlocks(part.roots);
+    if(part.type==='reason')return renderMissionReason(part.items);
     if(part.type==='next')return '<aside class="mission-next"><strong>次のステップでは…</strong>'+normal(part.body)+'</aside>';
     return '<div class="mission-material-grid">'+part.items.map(item=>'<article class="mission-material"><div class="mission-slot">スロット '+item.slot+'</div>'+(item.photo?'<img class="mission-material-photo" alt="'+esc(item.name)+'" src="'+esc(item.photo)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<div class="mission-material-name">'+esc(item.name)+'</div><div class="mission-amount">'+item.amount+'個</div></article>').join('')+'</div>';
   }).join('\n');
 }
+
