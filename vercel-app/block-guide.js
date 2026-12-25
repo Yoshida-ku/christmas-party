@@ -6,7 +6,7 @@ const guideCache=new Map();
 let guideFrame=null,guideReady=false,guideSequence=0;
 const guideRequests=new Map();
 const directions={FORWARD:'前',BACK:'後ろ',LEFT:'左',RIGHT:'右',UP:'上',DOWN:'下'};
-const woolColors={BLACK_WOOL:'黒い羊毛',GREEN_WOOL:'緑の羊毛',WOOL:'白い羊毛',RED_WOOL:'赤い羊毛',WHITE_CONCRETE:'白のコンクリート',RED_CONCRETE:'赤のコンクリート',QUARTZ_STAIRS:'クォーツの階段'};
+const woolColors={BLACK_WOOL:'黒い羊毛',GREEN_WOOL:'緑の羊毛',WOOL:'白い羊毛',RED_WOOL:'赤い羊毛',WHITE_CONCRETE:'白のコンクリート',RED_CONCRETE:'赤のコンクリート',QUARTZ_STAIRS:'クォーツの階段',PACKED_ICE:'氷塊（ひょうかい）'};
 function guideInstruction(line){
  const m=/^agent\.(\w+)\((.*?)\)$/.exec(line);
  if(!m)return esc(line);
@@ -44,6 +44,7 @@ function guideMarkup(s){
  return '<section><h2>ブロックの見本</h2>'+guidePanel(s.blockCode,'exercise',s.blockMode)+'</section>';
 }
 function answerGuideMarkup(s){
+ if(allayStageData(s))return allayAnswerMarkup(s);
  if(caneStageData(s))return caneAnswerMarkup(s);
  if(treeStageData(s))return treeAnswerMarkup(s);
  if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])return originalAnswerMarkup(s);
@@ -102,7 +103,7 @@ function mountGuide(s){
  if(details)details.addEventListener('toggle',()=>{if(details.open)renderGuide(s.blockCode,'exercise');});
  else renderGuide(s.blockCode,'exercise');
 }
-function mountAnswerGuide(s){if(caneStageData(s)){renderCaneAnswer(s);return;}if(treeStageData(s)){renderTreeAnswer(s);return;}if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])renderOriginal(s);else if(s.solutionBlockCode)renderGuide(s.solutionBlockCode,'solution');}
+function mountAnswerGuide(s){if(allayStageData(s)){renderAllayAnswer(s);return;}if(caneStageData(s)){renderCaneAnswer(s);return;}if(treeStageData(s)){renderTreeAnswer(s);return;}if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])renderOriginal(s);else if(s.solutionBlockCode)renderGuide(s.solutionBlockCode,'solution');}
 function starterMarkup(s){
  if(!safe(s.starter))return '';
  return '<a class="starter-download" href="'+esc(safe(s.starter))+'" download="クリスマスクリーパー・30分チャレンジ.mkcd">練習用ファイルをダウンロード (.mkcd)</a><p class="muted">作業25分、実行・確認5分が目安。建築が長くかかるときは先生と相談しよう。</p>';
@@ -127,6 +128,7 @@ function mountQuiz(s,onAttempt){
 
 
 function goalMarkup(s){
+ if(allayStageData(s))return allayGoalMarkup(s);
  if(caneStageData(s))return caneGoalMarkup(s);
  if(treeStageData(s))return treeGoalMarkup(s);
  const g=s.goalDiagram;if(!g||!Array.isArray(g.rows)||!g.rows.length)return '';
