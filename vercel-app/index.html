@@ -35,12 +35,20 @@ progress{width:100%;height:12px;accent-color:#993f49}.video-preview{margin:12px 
 .mission-next>strong{display:block;color:#805046;font-size:16px;font-weight:800;margin-bottom:4px}
 .mission-next>p{margin:0;font-size:16px}
 @media(max-width:700px){.mission-material-grid{margin-left:0;grid-template-columns:repeat(2,minmax(0,1fr))}.mission-markdown ol>li{padding-left:36px}.mission-markdown ol>li::before{width:28px;height:28px}.mission-setup,.mission-next{padding:10px 12px}}
-</style><script src="https://cdn.jsdelivr.net/npm/markdown-it@15.0.3/dist/browser/markdown-it.umd.min.js"></script></head><body><header><strong>✦ Christmas Party</strong><div class="row"><button id="home">教材一覧</button><select class="device-select" id="deviceSelect" aria-label="iPad番号を切り替える"></select><button id="resetProgress" class="reset-btn">授業リセット</button><button id="manage">🔒 教材編集</button><button id="lock" hidden>施錠する</button></div></header><div class="scallop"></div><main id="app"></main><footer>教材は全iPadで共有 · 学習進捗は端末内に保存されます</footer><script src="state.js?v=mission-template-v1"></script>
+/* Conceptual hint diagrams, deliberately distinct from the MakeCode editor. */
+.hint-diagram{display:grid;gap:8px;margin:14px 0;padding:12px;background:#f8f3e9;border:1px solid #e4d7c1;border-radius:12px;max-width:100%;box-sizing:border-box;color:#633e32;font-weight:600;line-height:1.65}
+.hint-diagram-loop{border:1px solid #d9b887;border-left:5px solid #bf9059;border-radius:9px;background:#f7e7cb;padding:9px;min-width:0}
+.hint-diagram-label{font-weight:800;padding:2px 3px}
+.hint-diagram-children{display:grid;gap:7px;margin:7px 0 0 8px;padding:0 0 0 7px;border-left:1px dashed #c3a77f;min-width:0}
+.hint-diagram-block{background:#fffdfa;border:1px solid #d8c8b5;border-radius:7px;padding:9px 11px;min-width:0;overflow-wrap:anywhere}
+.hint-diagram-blank{display:inline-block;min-width:2.2em;min-height:1.4em;margin:0 3px;padding:0 5px;vertical-align:baseline;text-align:center;color:#75434a;background:#fffdf8;border:1px dashed #b87b7f;border-radius:5px;line-height:1.4;box-sizing:border-box}
+@media(max-width:480px){.hint-diagram{padding:8px}.hint-diagram-loop{padding:6px;border-left-width:3px}.hint-diagram-children{margin-left:3px;padding-left:4px}.hint-diagram-block{padding:7px 8px}}
+</style><script src="https://cdn.jsdelivr.net/npm/markdown-it@15.0.3/dist/browser/markdown-it.umd.min.js"></script></head><body><header><strong>✦ Christmas Party</strong><div class="row"><button id="home">教材一覧</button><select class="device-select" id="deviceSelect" aria-label="iPad番号を切り替える"></select><button id="resetProgress" class="reset-btn">授業リセット</button><button id="manage">🔒 教材編集</button><button id="lock" hidden>施錠する</button></div></header><div class="scallop"></div><main id="app"></main><footer>教材は全iPadで共有 · 学習進捗は端末内に保存されます</footer><script src="state.js?v=mission-hints-v2"></script>
 <script src="auth.js?v=shared-catalog-v1"></script>
 <script src="creeper-original-blocks.js?v=6"></script>
 <script src="block-guide.js?v=creeper-original-v6-static"></script>
-<script src="mission-template.js?v=1"></script>
-<script src="app.js?v=mission-template-v1"></script>
+<script src="mission-template.js?v=2-hintblocks"></script>
+<script src="app.js?v=mission-hints-v2"></script>
 <script src="catalog.js?v=1"></script>
 <script src="devices.js?v=shared-catalog-v1"></script></body></html>
 

@@ -4,6 +4,7 @@ const MISSION_WOOL_IMAGES = {"黒":"data:image/webp;base64,UklGRkYZAABXRUJQVlA4I
 const MISSION_MATERIALS_EXAMPLE = ':::materials\n1 | 黒の羊毛 | 1\n2 | 緑の羊毛 | 1\n3 | 白の羊毛 | 1\n4 | 赤の羊毛 | 1\n:::';
 const MISSION_SETUP_EXAMPLE = ':::setup\n新しいプロジェクトを作る | チャットコマンド | run\n:::';
 const MISSION_NEXT_EXAMPLE = ':::next\nエージェントの真下からブロックを置き始めるよ。\n:::';
+const MISSION_HINTBLOCKS_EXAMPLE = ':::hintblocks\nloop | □ 回くりかえす\n  block | □\n  block | □\n:::';
 const MISSION_TEMPLATE_EXAMPLE = [
   '## エージェントと材料のじゅんびをしよう！',
   MISSION_SETUP_EXAMPLE,
@@ -17,7 +18,33 @@ function missionPhoto(name) {
   const color = /^(黒|緑|白|赤)(?:色)?(?:の)?(?:羊毛(?:（ようもう）|\(ようもう\))?)?$/.exec(key)?.[1];
   return color && Object.prototype.hasOwnProperty.call(MISSION_WOOL_IMAGES,color) ? MISSION_WOOL_IMAGES[color] : '';
 }
+// A simple, original diagram of incomplete commands. Two spaces make a child
+// in a repeat group. □ is a visual blank, not an input or executable code.
+function parseMissionHintBlocks(body) {
+  const lines=body.split('\n').filter(line=>line.trim());
+  if(!lines.length||lines.length>32)return null;
+  const roots=[],stack=[];
+  for(const line of lines){
+    const match=/^( *)(loop|block)\s*\|\s*(.+?)\s*$/.exec(line);
+    if(!match||match[1].length%2||match[3].length>180)return null;
+    const depth=match[1].length/2,kind=match[2];
+    if(depth>3||depth>stack.length)return null;
+    if(depth&&stack[depth-1]?.kind!=='loop')return null;
+    const node={kind,label:match[3],children:[]};
+    (depth?stack[depth-1].children:roots).push(node);
+    stack.length=depth;stack.push(node);
+  }
+  return roots;
+}
+function renderMissionHintBlocks(roots){
+  const label=s=>s.split('□').map(esc).join('<span class="hint-diagram-blank" aria-label="空らん">□</span>');
+  const row=n=>n.kind==='loop'
+    ?'<div class="hint-diagram-loop"><div class="hint-diagram-label">'+label(n.label)+'</div><div class="hint-diagram-children">'+(n.children.length?n.children.map(row).join(''):'<div class="hint-diagram-block"><span class="hint-diagram-blank" aria-label="空らん">□</span></div>')+'</div></div>'
+    :'<div class="hint-diagram-block">'+label(n.label)+'</div>';
+  return '<div class="hint-diagram" role="group" aria-label="組み立て方のヒント">'+roots.map(row).join('')+'</div>';
+}
 function parseMissionDirective(type, body) {
+  if(type==='hintblocks'){const roots=parseMissionHintBlocks(body);return roots?{type,roots}:null}
   const rows = body.split('\n').map(s=>s.trim()).filter(Boolean);
   if (!rows.length) return null;
   if (type === 'materials') {
@@ -50,10 +77,10 @@ function missionParts(value){
     const line=lines[i], marker=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if(fence){plain.push(line);if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&!marker[2].trim())fence=null;continue}
     if(marker){fence=marker[1];plain.push(line);continue}
-    const opening=/^:::(materials|setup|next)\s*$/.exec(line);
+    const opening=/^:::(materials|setup|next|hintblocks)\s*$/.exec(line);
     if(!opening){plain.push(line);continue}
     let end=i+1;
-    while(end<lines.length&&!/^:::\s*$/.test(lines[end])&&!/^:::(?:materials|setup|next)\s*$/.test(lines[end]))end++;
+    while(end<lines.length&&!/^:::\s*$/.test(lines[end])&&!/^:::(?:materials|setup|next|hintblocks)\s*$/.test(lines[end]))end++;
     if(end>=lines.length||!/^:::\s*$/.test(lines[end])){plain.push(line);continue}
     const parsed=parseMissionDirective(opening[1],lines.slice(i+1,end).join('\n'));
     if(!parsed){plain.push(...lines.slice(i,end+1));i=end;continue}
@@ -69,6 +96,7 @@ function renderMissionMarkdown(value,renderPlain){
   return parts.map(part=>{
     if(part.type==='markdown')return normal(part.body);
     if(part.type==='setup')return '<div class="mission-setup"><strong>'+esc(part.title)+'</strong>'+(part.command?'<span class="mission-command">'+esc(part.label)+' <code>'+esc(part.command)+'</code></span>':'')+'</div>';
+    if(part.type==='hintblocks')return renderMissionHintBlocks(part.roots);
     if(part.type==='next')return '<aside class="mission-next"><strong>次のステップでは…</strong>'+normal(part.body)+'</aside>';
     return '<div class="mission-material-grid">'+part.items.map(item=>'<article class="mission-material"><div class="mission-slot">スロット '+item.slot+'</div>'+(item.photo?'<img class="mission-material-photo" alt="'+esc(item.name)+'" src="'+esc(item.photo)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<div class="mission-material-name">'+esc(item.name)+'</div><div class="mission-amount">'+item.amount+'個</div></article>').join('')+'</div>';
   }).join('\n');
