@@ -18,6 +18,26 @@ progress{width:100%;height:12px;accent-color:#993f49}.video-preview{margin:12px 
 .guide-join-outline{position:absolute;left:0;z-index:3;pointer-events:none;border:2px solid #bd7a29;border-top:0;border-radius:0 0 6px 6px;box-sizing:content-box;transform:translateX(-5px);padding:0 4px 4px}
 .guide-join-outline:before,.guide-join-outline:after{content:"";position:absolute;top:0;width:7px;border-top:2px solid #bd7a29}
 .guide-join-outline:before{left:0}.guide-join-outline:after{right:0}
+
+/* Coordinate-based tree missions: original programme values, distinct readable local diagrams. */
+.tree-views{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 28px}
+.tree-view{min-width:155px}.tree-view h4{font-size:13px;margin:0 0 8px;text-align:center}
+.tree-grid{display:grid;grid-template-columns:33px repeat(5,clamp(20px,4vw,28px));grid-auto-rows:clamp(20px,4vw,28px);gap:2px;justify-content:center}
+.tree-axis{font-size:11px;font-weight:700;color:#7b6656;display:grid;place-items:center;white-space:nowrap}
+.tree-cell{border:1px solid #eadfce;background:#faf5eb;border-radius:2px}.tree-filled{border-color:#0002;box-shadow:inset 0 0 0 1px #fff2}
+.tree-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:14px;font-size:12px;color:#65483c}
+.tree-legend span,.tree-material{display:inline-flex;align-items:center;gap:5px}.tree-legend i,.tree-material i{width:15px;height:15px;border:1px solid #0003;border-radius:3px;flex-shrink:0}
+.tree-goal-note{font-size:12px;color:#785c4c;margin:12px 0 0;text-align:center}
+.tree-answer-diagram{max-width:520px;min-width:230px}.tree-answer-diagram[hidden]{display:none}
+.tree-answer-label{font-size:12px;font-weight:800;color:#674d3e;margin:0 0 7px}
+.tree-chat-label{background:#d8eaf7;color:#174a65;border:1px solid #92bfdc;border-radius:8px 8px 3px 3px;padding:9px 12px;font-size:14px;margin-bottom:6px}
+.tree-previous{margin:0 0 8px;color:#68594e}.tree-current{padding:9px;border:2px solid #bd7a29;border-radius:8px;display:grid;gap:6px}.tree-current .tree-answer-label{margin:0}
+.tree-command{background:#eef4ee;border:1px solid #bacbbd;border-left:4px solid #63886e;border-radius:7px;padding:9px;display:grid;gap:6px;font-size:14px;color:#294536}
+.tree-previous .tree-command{background:#f6f3ef;border-color:#d7cbc1;color:#68594e}
+.tree-coordinate-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tree-coordinate-row>span:first-child{width:43px;font-size:12px;font-weight:700}
+.tree-coords{display:inline-flex;flex-wrap:wrap;gap:4px}.tree-coords>span{background:#fff;border-radius:4px;padding:3px 6px;border:1px solid #cdd9d1;font-variant-numeric:tabular-nums;font-weight:700;min-width:39px;text-align:center}.tree-coords small{color:#7b897d;font-size:10px}
+.tree-operation{font-size:11px;color:#637469}
+
 #solution[hidden]{display:none}
 
 .goal-figure{border:1px solid #dfd1bc;border-radius:14px;padding:16px;background:#fffaf2;margin:16px 0}.goal-figure h2{margin:0 0 5px}.goal-label{font-size:1rem;font-weight:600;color:#795b46;margin:8px 0 14px}.goal-view{display:flex;justify-content:center;overflow:auto;background:#fffdf8;padding:16px;border:1px solid #e8d9c7;border-radius:12px}.goal-grid{display:grid;grid-template-columns:repeat(var(--goal-cols),var(--goal-unit));grid-auto-rows:var(--goal-unit);gap:1px;flex:none}.goal-cell{width:var(--goal-unit);height:var(--goal-unit);border-radius:2px;border:1px solid #28462b22;box-sizing:border-box}.goal-black{background:#292b2b}.goal-green{background:#409345;border-color:#2d743b}.goal-empty{background:transparent;border-color:transparent}.goal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;justify-content:center;font-size:.9rem;color:#775d4e}.goal-legend span{display:flex;align-items:center;gap:6px}.goal-legend i{display:inline-block;width:15px;height:15px;border-radius:2px}.deeper-hint{margin-top:12px;background:#fffdf7;border-color:#c9ad8d}.goal-grid[aria-label]{max-width:none}
@@ -72,7 +92,8 @@ progress{width:100%;height:12px;accent-color:#993f49}.video-preview{margin:12px 
 </style><script src="https://cdn.jsdelivr.net/npm/markdown-it@15.0.3/dist/browser/markdown-it.umd.min.js"></script></head><body><header><strong>✦ Christmas Party</strong><div class="row"><button id="home">教材一覧</button><select class="device-select" id="deviceSelect" aria-label="iPad番号を切り替える"></select><button id="resetProgress" class="reset-btn">授業リセット</button><button id="manage">🔒 教材編集</button><button id="lock" hidden>施錠する</button></div></header><div class="scallop"></div><main id="app"></main><footer>教材は全iPadで共有 · 学習進捗は端末内に保存されます</footer><script src="state.js?v=mission-reasons-v3"></script>
 <script src="auth.js?v=shared-catalog-v1"></script>
 <script src="creeper-original-blocks.js?v=6"></script>
-<script src="block-guide.js?v=creeper-original-v8-connected"></script>
+<script src="tree-lesson.js?v=1"></script>
+<script src="block-guide.js?v=tree-coordinate-v9"></script>
 <script src="mission-template.js?v=3-reasons"></script>
 <script src="app.js?v=mission-step-labels-v4"></script>
 <script src="catalog.js?v=1"></script>

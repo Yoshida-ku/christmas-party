@@ -44,6 +44,7 @@ function guideMarkup(s){
  return '<section><h2>ブロックの見本</h2>'+guidePanel(s.blockCode,'exercise',s.blockMode)+'</section>';
 }
 function answerGuideMarkup(s){
+ if(treeStageData(s))return treeAnswerMarkup(s);
  if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])return originalAnswerMarkup(s);
  if(!s.solutionBlockCode)return '';
  return '<h3>正しいブロック</h3>'+guidePanel(s.solutionBlockCode,'solution','');
@@ -73,9 +74,15 @@ window.addEventListener('message',ev=>{
  const msg=ev.data;if(!msg||msg.source!=='makecode')return;
  if(msg.type==='renderready'){guideReady=true;for(const req of guideRequests.values())postGuide(req);return;}
  if(msg.type==='renderblocks'&&guideRequests.has(msg.id)&&typeof msg.uri==='string'&&/^data:image\/(?:svg\+xml|png|jpeg|webp)[;,]/i.test(msg.uri)){
-  const req=guideRequests.get(msg.id);guideRequests.delete(msg.id);guideCache.set(req.code,msg.uri);showGuidePicture(msg.uri,req.holder,req.diagram,req.status,req.toggle);
+  const req=guideRequests.get(msg.id);guideRequests.delete(msg.id);guideCache.set(req.code,msg.uri);if(req.onImage)req.onImage(msg.uri);else showGuidePicture(msg.uri,req.holder,req.diagram,req.status,req.toggle);
  }
 });
+function ensureGuideFrame(){
+ if(!guideFrame){
+  guideFrame=document.createElement('iframe');guideFrame.title='MakeCodeブロック画像レンダラー';guideFrame.setAttribute('aria-hidden','true');guideFrame.tabIndex=-1;
+  guideFrame.className='makecode-renderer';guideFrame.src=makecodeOrigin+'/--docs?render=1&lang=ja';document.body.append(guideFrame);
+ }
+}
 function renderGuide(blockCode,scope){
  const holder=document.querySelector('#'+scope+'Official'),diagram=document.querySelector('#'+scope+'Diagram'),status=document.querySelector('#'+scope+'Status'),toggle=document.querySelector('#'+scope+'Toggle');
  if(!holder||holder.dataset.requested)return;holder.dataset.requested='true';
@@ -83,10 +90,7 @@ function renderGuide(blockCode,scope){
  if(guideCache.has(code)){showGuidePicture(guideCache.get(code),holder,diagram,status,toggle);return;}
  const req={id:'creeper-'+(++guideSequence),code,holder,diagram,status,toggle,sent:false};guideRequests.set(req.id,req);
  status.textContent='MakeCodeのブロック画像を読み込み中…';
- if(!guideFrame){
-  guideFrame=document.createElement('iframe');guideFrame.title='MakeCodeブロック画像レンダラー';guideFrame.setAttribute('aria-hidden','true');guideFrame.tabIndex=-1;
-  guideFrame.className='makecode-renderer';guideFrame.src=makecodeOrigin+'/--docs?render=1&lang=ja';document.body.append(guideFrame);
- }
+ ensureGuideFrame();
  postGuide(req);
  setTimeout(()=>{if(status.isConnected&&holder.hidden)status.textContent='画像の読み込みに時間がかかっています。組み方の図を見て進められるよ。';},18000);
 }
@@ -97,7 +101,7 @@ function mountGuide(s){
  if(details)details.addEventListener('toggle',()=>{if(details.open)renderGuide(s.blockCode,'exercise');});
  else renderGuide(s.blockCode,'exercise');
 }
-function mountAnswerGuide(s){if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])renderOriginal(s);else if(s.solutionBlockCode)renderGuide(s.solutionBlockCode,'solution');}
+function mountAnswerGuide(s){if(treeStageData(s)){renderTreeAnswer(s);return;}if(s.originalBlockKey&&creeperOriginalXml[s.originalBlockKey])renderOriginal(s);else if(s.solutionBlockCode)renderGuide(s.solutionBlockCode,'solution');}
 function starterMarkup(s){
  if(!safe(s.starter))return '';
  return '<a class="starter-download" href="'+esc(safe(s.starter))+'" download="クリスマスクリーパー・30分チャレンジ.mkcd">練習用ファイルをダウンロード (.mkcd)</a><p class="muted">作業25分、実行・確認5分が目安。建築が長くかかるときは先生と相談しよう。</p>';
@@ -122,6 +126,7 @@ function mountQuiz(s,onAttempt){
 
 
 function goalMarkup(s){
+ if(treeStageData(s))return treeGoalMarkup(s);
  const g=s.goalDiagram;if(!g||!Array.isArray(g.rows)||!g.rows.length)return '';
  const w=g.rows[0].length;
  if(w<1||w>32||g.rows.length>40||!g.rows.every(row=>typeof row==='string'&&row.length===w&&/^[ KG]+$/.test(row)))return '';
