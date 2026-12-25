@@ -49,16 +49,19 @@ function answerGuideMarkup(s){
  return '<h3>正しいブロック</h3>'+guidePanel(s.solutionBlockCode,'solution','');
 }
 function showGuidePicture(uri,holder,diagram,status,toggle){
- if(!holder?.isConnected||!diagram||!status||!toggle)return;
+ if(!holder?.isConnected||!diagram||!status)return;
  const im=new Image();im.alt='MakeCodeのブロック見本';
  im.onload=()=>{
   if(!holder.isConnected)return;
   im.style.width=Math.ceil(im.naturalWidth/(holder.dataset.original==='true'?1:4))+"px";
   holder.replaceChildren(im);holder.hidden=false;diagram.hidden=true;
-  status.textContent=holder.dataset.original==='true'?'元のMakeCodeブロック画像。横に長いときは左右にスクロールしてね。':'MakeCode公式のブロック画像。横に長いときは左右にスクロールしてね。';toggle.hidden=false;
+  if(holder.dataset.original==='true'){status.textContent='';status.hidden=true;return;}
+  status.textContent='MakeCode公式のブロック画像。横に長いときは左右にスクロールしてね。';
+  if(!toggle)return;
+  toggle.hidden=false;
   toggle.onclick=()=>{const show=holder.hidden;holder.hidden=!show;diagram.hidden=show;toggle.textContent=show?'組み方の図に切り替える':'MakeCodeブロック画像に切り替える';};
  };
- im.onerror=()=>{if(status.isConnected)status.textContent='MakeCode画像を開けなかったため、組み方の図を表示しています。';};
+ im.onerror=()=>{if(status.isConnected){status.hidden=false;status.textContent='MakeCode画像を開けなかったため、組み方の図を表示しています。';}};
  im.src=uri;
 }
 function postGuide(req){
@@ -143,7 +146,6 @@ function routeHintMarkup(s){
 
 // Exact native block tree, extracted from the submitted Mkcd project rather than
 // decompiling JavaScript (which can turn a repeat block into an indexed loop).
-const originalCreeperShare='https://makecode.com/_Jz3XH8Fo3fbr';
 const xmlChild=(node,tag)=>node&&Array.from(node.children).find(el=>el.localName===tag);
 function xmlValue(node,key){
  const value=Array.from(node.children).find(el=>el.localName==='value'&&el.getAttribute('name')===key);
@@ -179,13 +181,12 @@ function nativeBlockDiagram(xml){
 }
 function originalAnswerMarkup(s){
  const xml=creeperOriginalXml[s.originalBlockKey];
- return '<h3>正しいブロック</h3><section class="block-guide"><div class="guide-display"><div class="guide-diagram" id="solutionDiagram">'+nativeBlockDiagram(xml)+'</div><div class="guide-official" id="solutionOfficial" hidden></div></div><p id="solutionStatus" class="muted" role="status">元のMakeCodeブロックデータから組み方を表示しています。</p><button id="solutionToggle" type="button" hidden>組み方の図に切り替える</button><p class="guide-source"><a target="_blank" rel="noopener" href="'+originalCreeperShare+'">元のMakeCodeブロック（共有リンク）を開く</a><br>※ 共有リンクには全体の答えが入っています。</p></section>';
+ return '<h3>正しいブロック</h3><section class="block-guide"><div class="guide-display"><div class="guide-diagram" id="solutionDiagram">'+nativeBlockDiagram(xml)+'</div><div class="guide-official" id="solutionOfficial" hidden></div></div><p id="solutionStatus" class="muted" role="status">画像を読み込み中…</p></section>';
 }
 function renderOriginal(s){
- const key=String(s.originalBlockKey),holder=document.querySelector('#solutionOfficial'),diagram=document.querySelector('#solutionDiagram'),status=document.querySelector('#solutionStatus'),toggle=document.querySelector('#solutionToggle');
+ const key=String(s.originalBlockKey),holder=document.querySelector('#solutionOfficial'),diagram=document.querySelector('#solutionDiagram'),status=document.querySelector('#solutionStatus');
  if(!/^[1-9]$/.test(key)||!holder||holder.dataset.requested)return;
  holder.dataset.requested='true';holder.dataset.original='true';
  // Captured from the native MakeCode XML renderer, not regenerated from JS.
- status.textContent='元のMakeCodeブロック画像を読み込み中…';
- showGuidePicture('/creeper-blocks/step-'+key+'.webp?v=1',holder,diagram,status,toggle);
+ showGuidePicture('/creeper-blocks/step-'+key+'.webp?v=1',holder,diagram,status);
 }
