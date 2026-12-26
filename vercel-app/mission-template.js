@@ -17,9 +17,55 @@ const MISSION_TEMPLATE_EXAMPLE = [
 // One teacher-supplied screenshot, displayed in three equal-size viewports.
 // Exact material names only; a custom Markdown image always takes precedence.
 const MISSION_CANE_CROPS={'白のコンクリート':323,'赤のコンクリート':645,'クォーツの階段':978};
+// Teacher-provided tree material screenshots, cropped in CSS without modifying the images.
+const MISSION_TREE_CROPS={
+  "オークの原木": {
+    "src": "assets/tree-materials-1.webp",
+    "left": 883,
+    "top": 190,
+    "sourceWidth": 1761,
+    "width": 320
+  },
+  "トウヒの葉": {
+    "src": "assets/tree-materials-2.webp",
+    "left": 90,
+    "top": 212,
+    "sourceWidth": 1457,
+    "width": 340
+  },
+  "グロウストーン": {
+    "src": "assets/tree-materials-2.webp",
+    "left": 915,
+    "top": 220,
+    "sourceWidth": 1457,
+    "width": 440
+  },
+  "青の羊毛": {
+    "src": "assets/tree-materials-2.webp",
+    "left": 534,
+    "top": 211,
+    "sourceWidth": 1457,
+    "width": 340
+  },
+  "金ブロック": {
+    "src": "assets/tree-materials-1.webp",
+    "left": 60,
+    "top": 195,
+    "sourceWidth": 1761,
+    "width": 410
+  },
+  "水色の羊毛": {
+    "src": "assets/tree-materials-1.webp",
+    "left": 1230,
+    "top": 184,
+    "sourceWidth": 1761,
+    "width": 388
+  }
+};
 function missionMaterialCrop(name){
   const key=name.normalize('NFKC').replace(/\s/g,'');
   if(/^氷塊(?:\(ひょうかい\))?$/.test(key))return {src:'assets/allay-packed-ice.webp',left:198,top:155,sourceWidth:765,width:336};
+  if(Object.prototype.hasOwnProperty.call(MISSION_TREE_CROPS,key))return MISSION_TREE_CROPS[key];
   if(Object.prototype.hasOwnProperty.call(MISSION_CANE_CROPS,key))return {src:'assets/candy-cane-materials.webp',left:MISSION_CANE_CROPS[key],top:315,sourceWidth:1531,width:294};
   return null;
 }

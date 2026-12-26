@@ -182,6 +182,11 @@ function treeWorld(n){
  }
  return [...cells.values()];
 }
+// Show just the new materials for the current STEP; the tree uses blocks, not Agent slots.
+function treeMaterialGalleryMarkup(stage){
+ const names=[...new Set(stage.commands.map(cmd=>treeMaterials[cmd.block][0]))];
+ return '<section class="tree-material-panel"><h2>使うブロック</h2><div class="tree-material-gallery">'+names.map(name=>'<div class="mission-material">'+missionMaterialImage({name,crop:missionMaterialCrop(name),photo:missionPhoto(name)})+'<div class="mission-material-name">'+esc(name)+'</div></div>').join('')+'</div></section>';
+}
 function treeGoalMarkup(s){
  const stage=treeStageData(s);if(!stage)return '';
  const cells=treeWorld(stage.n),xs=[-2,-1,0,1,2],ys=[6,5,4,3,2,1,0],zs=[1,2,3,4,5];
@@ -200,7 +205,7 @@ function treeGoalMarkup(s){
  }
  const grid=(map,rows,axis,label)=>'<div class="tree-view"><h4>'+esc(label)+'</h4><div class="tree-grid" role="img" aria-label="'+esc(label)+'"><span class="tree-axis">'+axis+'＼X</span>'+xs.map(x=>'<span class="tree-axis">'+x+'</span>').join('')+rows.map(row=>'<span class="tree-axis">'+row+'</span>'+xs.map(x=>{const c=map.get(x+','+row);return '<span class="tree-cell'+(c?' tree-filled':'')+'"'+(c?' style="background:'+treeMaterials[c.block][1]+'" title="'+esc(treeMaterials[c.block][0])+'"':'')+' aria-hidden="true"></span>';}).join('')).join('')+'</div></div>';
  const used=[...new Set(cells.map(c=>c.block))];
- return '<section class="goal-figure tree-goal"><h2>作りたい形</h2><div class="tree-views">'+grid(front,ys,'Y','正面から見た形（X・Y）')+grid(top,zs,'Z',planLabel)+'</div><div class="tree-legend">'+used.map(k=>'<span><i style="background:'+treeMaterials[k][1]+'"></i>'+esc(treeMaterials[k][0])+'</span>').join('')+'</div><p class="tree-goal-note">座標は自分が立っている場所を基準にするよ。X・Zは地図上の横方向、Yは高さだよ。</p></section>';
+ return treeMaterialGalleryMarkup(stage)+'<section class="goal-figure tree-goal"><h2>作りたい形</h2><div class="tree-views">'+grid(front,ys,'Y','正面から見た形（X・Y）')+grid(top,zs,'Z',planLabel)+'</div><div class="tree-legend">'+used.map(k=>'<span><i style="background:'+treeMaterials[k][1]+'"></i>'+esc(treeMaterials[k][0])+'</span>').join('')+'</div><p class="tree-goal-note">座標は自分が立っている場所を基準にするよ。X・Zは地図上の横方向、Yは高さだよ。</p></section>';
 }
 function treeNativeRequest(code,holder){
  if(guideCache.has(code))return Promise.resolve(guideCache.get(code));
