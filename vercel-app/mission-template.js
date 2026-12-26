@@ -14,6 +14,21 @@ const MISSION_TEMPLATE_EXAMPLE = [
   '4. エージェントを上に1ブロック動かす',
   MISSION_NEXT_EXAMPLE
 ].join('\n\n');
+// One teacher-supplied screenshot, displayed in three equal-size viewports.
+// Exact material names only; a custom Markdown image always takes precedence.
+const MISSION_CANE_CROPS={'白のコンクリート':323,'赤のコンクリート':645,'クォーツの階段':978};
+function missionMaterialCrop(name){
+  const key=name.normalize('NFKC').replace(/\s/g,'');
+  return Object.prototype.hasOwnProperty.call(MISSION_CANE_CROPS,key)?MISSION_CANE_CROPS[key]:null;
+}
+function missionMaterialImage(item){
+  if(item.crop!==null&&item.crop!==undefined){
+    const offset=(-item.crop/294*100).toFixed(3);
+    return '<div class="mission-cane-crop" style="--crop-left:'+offset+'%"><img alt="'+esc(item.name)+'" src="assets/candy-cane-materials.webp" loading="lazy" decoding="async"></div>';
+  }
+  return item.photo?'<img class="mission-material-photo" alt="'+esc(item.name)+'" src="'+esc(item.photo)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'';
+}
+
 function missionPhoto(name) {
   const key = name.normalize('NFKC').replace(/\s/g,'');
   const color = /^(黒|緑|白|赤)(?:色)?(?:の)?(?:羊毛(?:（ようもう）|\(ようもう\))?)?$/.exec(key)?.[1];
@@ -87,7 +102,7 @@ function parseMissionDirective(type, body) {
       if (fields.length<3||fields.length>4||!/^\d{1,2}$/.test(fields[0])||Number(fields[0])<1||!fields[1]||fields[1].length>100||!/^\d{1,4}$/.test(fields[2])||Number(fields[2])<1) return null;
       const custom=fields[3]||'';
       if(custom&&!safe(custom))return null;
-      items.push({slot:Number(fields[0]),name:fields[1],amount:Number(fields[2]),photo:custom?safe(custom):missionPhoto(fields[1])});
+      items.push({slot:Number(fields[0]),name:fields[1],amount:Number(fields[2]),photo:custom?safe(custom):missionPhoto(fields[1]),crop:custom?null:missionMaterialCrop(fields[1])});
     }
     return {type,items};
   }
@@ -132,7 +147,7 @@ function renderMissionMarkdown(value,renderPlain){
     if(part.type==='hintblocks')return renderMissionHintBlocks(part.roots);
     if(part.type==='reason')return renderMissionReason(part.items);
     if(part.type==='next')return '<aside class="mission-next"><strong>次のステップでは…</strong>'+normal(part.body)+'</aside>';
-    return '<div class="mission-material-grid">'+part.items.map(item=>'<article class="mission-material"><div class="mission-slot">スロット '+item.slot+'</div>'+(item.photo?'<img class="mission-material-photo" alt="'+esc(item.name)+'" src="'+esc(item.photo)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'<div class="mission-material-name">'+esc(item.name)+'</div><div class="mission-amount">'+item.amount+'個</div></article>').join('')+'</div>';
+    return '<div class="mission-material-grid">'+part.items.map(item=>'<article class="mission-material"><div class="mission-slot">スロット '+item.slot+'</div>'+missionMaterialImage(item)+'<div class="mission-material-name">'+esc(item.name)+'</div><div class="mission-amount">'+item.amount+'個</div></article>').join('')+'</div>';
   }).join('\n');
 }
 
