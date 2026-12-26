@@ -21,7 +21,7 @@ document.querySelector('#resetProgress').onclick=async()=>{
   try{
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(password));
     const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    if(hash!=='32ef50469f73be4d045b51e615fa8afdf67019d239836532a4b9d34b5d9617ca'){
+    if(hash!=='01be30bb4a27765c37462e6bf2a0bf8b6c109f9be9d81e6fd56455db1a736a43'){
       alert('パスワードが違います。');return;
     }
   }catch{
