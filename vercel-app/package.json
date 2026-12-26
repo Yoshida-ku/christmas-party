@@ -1,0 +1,14 @@
+{
+  "name": "christmas-party-teaching-materials",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "kuromoji": "0.1.2"
+  },
+  "overrides": {
+    "async": "2.6.4",
+    "lodash": "4.17.21",
+    "zlibjs": "0.3.1",
+    "doublearray": "0.0.2"
+  }
+}
