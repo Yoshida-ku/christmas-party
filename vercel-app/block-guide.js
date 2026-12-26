@@ -67,9 +67,25 @@ function showGuidePicture(uri,holder,diagram,status,toggle){
  im.onerror=()=>{if(status.isConnected){status.hidden=false;status.textContent='MakeCode画像を開けなかったため、組み方の図を表示しています。';}};
  im.src=uri;
 }
+// A MakeCode repeat block compiles to a for loop with an unused index.
+// The decompiler checks identifier names inside the loop body. Nested loops
+// with the same name may decompile as a variable-based for block instead.
+// Keep every repeat's count, nesting and commands; only uniquify the unused
+// temporary name in the renderer request. Never rewrite a real index use.
+function fixedRepeatRenderCode(code){
+ const repeatHeader=/\bfor \(let index = 0; index < (\d+); index\+\+\) \{/g;
+ if(/\bindex\b/.test(code.replace(repeatHeader,'')))return code;
+ const occupied=new Set(code.match(/\b[A-Za-z_$][\w$]*\b/g)||[]);
+ let seq=0;
+ return code.replace(repeatHeader,(_header,count)=>{
+  let name;do{name='repeatCounter'+(++seq)}while(occupied.has(name));
+  occupied.add(name);
+  return 'for (let '+name+' = 0; '+name+' < '+count+'; '+name+'++) {';
+ });
+}
 function postGuide(req){
  if(!guideReady||!guideFrame||req.sent||!req.holder.isConnected)return;
- req.sent=true;guideFrame.contentWindow.postMessage({type:'renderblocks',id:req.id,code:req.code},makecodeOrigin);
+ req.sent=true;guideFrame.contentWindow.postMessage({type:'renderblocks',id:req.id,code:fixedRepeatRenderCode(req.code)},makecodeOrigin);
 }
 window.addEventListener('message',ev=>{
  if(ev.origin!==makecodeOrigin||ev.source!==guideFrame?.contentWindow)return;
