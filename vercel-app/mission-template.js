@@ -19,12 +19,15 @@ const MISSION_TEMPLATE_EXAMPLE = [
 const MISSION_CANE_CROPS={'白のコンクリート':323,'赤のコンクリート':645,'クォーツの階段':978};
 function missionMaterialCrop(name){
   const key=name.normalize('NFKC').replace(/\s/g,'');
-  return Object.prototype.hasOwnProperty.call(MISSION_CANE_CROPS,key)?MISSION_CANE_CROPS[key]:null;
+  if(/^氷塊(?:\(ひょうかい\))?$/.test(key))return {src:'assets/allay-packed-ice.webp',left:198,top:155,sourceWidth:765,width:336};
+  if(Object.prototype.hasOwnProperty.call(MISSION_CANE_CROPS,key))return {src:'assets/candy-cane-materials.webp',left:MISSION_CANE_CROPS[key],top:315,sourceWidth:1531,width:294};
+  return null;
 }
 function missionMaterialImage(item){
-  if(item.crop!==null&&item.crop!==undefined){
-    const offset=(-item.crop/294*100).toFixed(3);
-    return '<div class="mission-cane-crop" style="--crop-left:'+offset+'%"><img alt="'+esc(item.name)+'" src="assets/candy-cane-materials.webp" loading="lazy" decoding="async"></div>';
+  if(item.crop){
+    const c=item.crop, pct=n=>n.toFixed(3)+'%';
+    const style='--crop-left:'+pct(-c.left/c.width*100)+';--crop-top:'+pct(-c.top/(c.width*166/196)*100)+';--crop-width:'+pct(c.sourceWidth/c.width*100);
+    return '<div class="mission-cane-crop" style="'+style+'"><img alt="'+esc(item.name)+'" src="'+esc(c.src)+'" loading="lazy" decoding="async"></div>';
   }
   return item.photo?'<img class="mission-material-photo" alt="'+esc(item.name)+'" src="'+esc(item.photo)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'';
 }
